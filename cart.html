@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>My Cart | GadgetMart</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f0fa;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #6a1b9a;
+            padding: 12px 20px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-right a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .cart-icon {
+            background: white;
+            color: #6a1b9a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-icon span {
+            background: #6a1b9a;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin-left: 4px;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 20px 0;
+            color: #4a148c;
+        }
+
+        #cartItems {
+            width: 80%;
+            margin: auto;
+        }
+
+        .cart-item {
+            position: relative;
+            display: flex;
+            gap: 20px;
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(106, 27, 154, 0.15);
+        }
+
+        .cart-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .cart-details {
+            flex: 1;
+        }
+
+        .cart-details h4 {
+            margin: 0;
+            color: #4a148c;
+        }
+
+        .cart-details p {
+            margin: 8px 0;
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            font-size: 18px;
+            color: #6a1b9a;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .remove-btn:hover {
+            color: #d500f9;
+        }
+
+        h3 {
+            text-align: center;
+            margin-top: 20px;
+            color: #4a148c;
+        }
+
+        .checkout-btn {
+            display: block;
+            margin: 25px auto;
+            padding: 12px 30px;
+            font-size: 16px;
+            background: #6a1b9a;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background: #4a148c;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo" onclick="goHome()">GadgetMart</div>
+        <div class="nav-right">
+            <a href="index.html">Home</a>
+            <div class="cart-icon" onclick="goToCart()">
+                🛒 <span id="cartCount">0</span>
+            </div>
+        </div>
+    </nav>
+    <h2>My Cart</h2>
+    <div id="cartItems"></div>
+    <h3>Total: ₹<span id="total"></span></h3>
+    <button class="checkout-btn" onclick="goCheckout()">Proceed to Checkout</button>
+    <script src="script.js"></script>
+</body>
+</html>

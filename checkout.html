@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>E-Commerce Checkout</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f4f0fa;
+}
+
+/* NAVBAR */
+.navbar{
+    background:#6a1b9a;
+    color:white;
+    padding:12px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.logo{
+    font-size:22px;
+    font-weight:bold;
+}
+
+/* CHECKOUT CARD */
+.checkout{
+    width:70%;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 6px 12px rgba(0,0,0,0.2);
+}
+
+/* PROGRESS BAR */
+.progress{
+    height:6px;
+    background:#ddd;
+    border-radius:10px;
+    margin-bottom:25px;
+}
+.progress-fill{
+    height:100%;
+    width:0%;
+    background:#6a1b9a;
+    border-radius:10px;
+    transition:0.4s;
+}
+
+/* STEPS */
+.steps{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+.steps span{
+    background:#ddd;
+    padding:6px 14px;
+    border-radius:20px;
+    font-weight:bold;
+}
+.steps .active{
+    background:#6a1b9a;
+    color:white;
+}
+
+/* FORMS */
+.step{ display:none; }
+.step.active{ display:block; }
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 22px;
+    background:#6a1b9a;
+    color:white;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    margin-top:10px;
+}
+button:hover{ background:#4a148c; }
+
+small{ color:red; }
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="logo">GadgetMart</div>
+</div>
+
+<div class="checkout">
+
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="steps">
+        <span class="active">Shipping</span>
+        <span>Billing</span>
+        <span>Payment</span>
+        <span>Summary</span>
+    </div>
+
+    <!-- SHIPPING -->
+    <div class="step active">
+        <h3>Shipping Details</h3>
+        <input id="name" placeholder="Full Name">
+        <select id="country">
+            <option value="">Select Country</option>
+            <option value="IN">India</option>
+            <option value="US">USA</option>
+        </select>
+        <input id="postal" placeholder="Postal Code">
+        <small id="postalErr"></small>
+        <input id="phone" placeholder="Phone Number">
+        <small id="phoneErr"></small>
+        <button onclick="validateShipping()">Next</button>
+    </div>
+
+    <!-- BILLING -->
+    <div class="step">
+        <h3>Billing Address</h3>
+        <input id="doorno" placeholder="Door No / Building">
+        <input id="street" placeholder="Street">
+        <input id="city" placeholder="City">
+        <input id="district" placeholder="District">
+        <input id="state" placeholder="State">
+        <button onclick="prev()">Back</button>
+        <button onclick="next()">Next</button>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="step">
+        <h3>Payment</h3>
+        <input id="card" placeholder="Card Number">
+        <small id="cardErr"></small>
+        <input id="expiry" placeholder="MM/YYYY">
+        <small id="expErr"></small>
+        <button onclick="prev()">Back</button>
+        <button onclick="validatePayment()">Next</button>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="step">
+        <h3>Summary</h3>
+        <p>All details validated successfully.</p>
+        <button onclick="prev()">Back</button>
+        <button onclick="placeOrder()">Place Order</button>
+    </div>
+
+</div>
+
+<script>
+let steps=document.querySelectorAll(".step");
+let labels=document.querySelectorAll(".steps span");
+let progress=document.getElementById("progressFill");
+let current=0;
+
+function showStep(i){
+    steps.forEach(s=>s.classList.remove("active"));
+    labels.forEach(l=>l.classList.remove("active"));
+    steps[i].classList.add("active");
+    labels[i].classList.add("active");
+    progress.style.width=(i/(labels.length-1))*100+"%";
+    current=i;
+}
+
+function next(){ showStep(current+1); }
+function prev(){ showStep(current-1); }
+
+/* SHIPPING VALIDATION */
+function validateShipping(){
+    let country=document.getElementById("country").value;
+    let postal=document.getElementById("postal").value;
+    let phone=document.getElementById("phone").value;
+
+    let pValid=false, phValid=false;
+
+    if(country==="IN"){
+        pValid=/^[0-9]{6}$/.test(postal);
+        phValid=/^[6-9][0-9]{9}$/.test(phone);
+    }
+    if(country==="US"){
+        pValid=/^[0-9]{5}$/.test(postal);
+        phValid=/^[2-9][0-9]{9}$/.test(phone);
+    }
+
+    document.getElementById("postalErr").innerText=pValid?"":"Invalid postal";
+    document.getElementById("phoneErr").innerText=phValid?"":"Invalid phone";
+
+    if(pValid && phValid) next();
+}
+
+/* PAYMENT VALIDATION */
+function validatePayment(){
+    let card=document.getElementById("card").value.replace(/\s+/g,"");
+    let expiry=document.getElementById("expiry").value;
+
+    let valid=luhn(card);
+    document.getElementById("cardErr").innerText=valid?"":"Invalid card";
+
+    if(valid) next();
+}
+
+/* LUHN ALGORITHM */
+function luhn(num){
+    let sum=0,alt=false;
+    for(let i=num.length-1;i>=0;i--){
+        let n=parseInt(num[i]);
+        if(alt){ n*=2; if(n>9)n-=9; }
+        sum+=n; alt=!alt;
+    }
+    return sum%10===0;
+}
+
+function placeOrder(){
+    alert("Order placed successfully!");
+}
+</script>
+
+</body>
+</html>
