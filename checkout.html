@@ -1,76 +1,91 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>E-Commerce Checkout</title>
+    <title>Checkout | GadgetMart</title>
 
 <style>
 body{
     margin:0;
-    font-family:Arial, sans-serif;
+    font-family:Arial;
     background:#f4f0fa;
 }
 
 /* NAVBAR */
 .navbar{
-    background:#6a1b9a;
-    color:white;
-    padding:12px 20px;
     display:flex;
     justify-content:space-between;
     align-items:center;
+    background:#6a1b9a;
+    padding:12px 20px;
+    color:white;
 }
-.logo{
-    font-size:22px;
+
+.logo{font-size:22px;font-weight:bold;cursor:pointer;}
+
+.cart-icon{
+    background:white;
+    color:#6a1b9a;
+    padding:6px 12px;
+    border-radius:20px;
+    cursor:pointer;
     font-weight:bold;
 }
 
-/* CHECKOUT CARD */
+.cart-icon span{
+    background:#6a1b9a;
+    color:white;
+    padding:2px 6px;
+    border-radius:50%;
+    margin-left:4px;
+}
+
+/* CHECKOUT BOX */
 .checkout{
     width:70%;
     margin:30px auto;
     background:white;
     padding:25px;
     border-radius:12px;
-    box-shadow:0 6px 12px rgba(0,0,0,0.2);
+    box-shadow:0 6px 12px rgba(106,27,154,0.2);
 }
 
-/* PROGRESS BAR */
-.progress{
-    height:6px;
-    background:#ddd;
-    border-radius:10px;
-    margin-bottom:25px;
-}
-.progress-fill{
-    height:100%;
-    width:0%;
-    background:#6a1b9a;
-    border-radius:10px;
-    transition:0.4s;
-}
-
-/* STEPS */
+/* STEP TABS */
 .steps{
     display:flex;
     justify-content:space-between;
-    margin-bottom:20px;
+    margin-bottom:10px;
 }
 .steps span{
-    background:#ddd;
-    padding:6px 14px;
+    flex:1;
+    text-align:center;
+    padding:8px;
     border-radius:20px;
+    background:#ddd;
     font-weight:bold;
+    margin:0 5px;
 }
-.steps .active{
+.steps .active{background:#6a1b9a;color:white;}
+
+/* PROGRESS BAR */
+.progress-bar{
+    width:100%;
+    height:6px;
+    background:#ddd;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+#progress{
+    height:100%;
+    width:25%;
     background:#6a1b9a;
-    color:white;
+    transition:.4s;
 }
 
-/* FORMS */
-.step{ display:none; }
-.step.active{ display:block; }
+/* FORM */
+.step{display:none;}
+.step.active{display:block;}
 
-input, select{
+input,select{
     width:100%;
     padding:10px;
     margin:8px 0;
@@ -79,31 +94,67 @@ input, select{
 }
 
 button{
+    margin-top:15px;
     padding:10px 22px;
-    background:#6a1b9a;
-    color:white;
     border:none;
     border-radius:25px;
+    background:#6a1b9a;
+    color:white;
+    font-weight:bold;
     cursor:pointer;
-    margin-top:10px;
 }
-button:hover{ background:#4a148c; }
+button:hover{background:#4a148c;}
+.phone-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    overflow: hidden;
+    width: 300px;
+}
 
-small{ color:red; }
+.phone-box span {
+    background: #eee;
+    padding: 10px;
+    font-weight: bold;
+}
+
+.phone-box input {
+    border: none;
+    outline: none;
+    padding: 10px;
+    flex: 1;
+}
+
+.amount-box{
+    background:#f4f0fa;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:15px;
+    font-size:18px;
+}
+
+
+.error {
+    color: red;
+    font-size: 13px;
+}
+
+
+small{color:red;}
+#summary{background:#f4f0fa;padding:15px;border-radius:8px;}
+
 </style>
 </head>
 
 <body>
 
-<div class="navbar">
-    <div class="logo">GadgetMart</div>
-</div>
+<nav class="navbar">
+    <div class="logo" onclick="goHome()">GadgetMart</div>
+    <div class="cart-icon" onclick="goToCart()">🛒 <span id="cartCount">0</span></div>
+</nav>
 
 <div class="checkout">
-
-    <div class="progress">
-        <div class="progress-fill" id="progressFill"></div>
-    </div>
 
     <div class="steps">
         <span class="active">Shipping</span>
@@ -112,122 +163,101 @@ small{ color:red; }
         <span>Summary</span>
     </div>
 
-    <!-- SHIPPING -->
-    <div class="step active">
-        <h3>Shipping Details</h3>
-        <input id="name" placeholder="Full Name">
-        <select id="country">
-            <option value="">Select Country</option>
-            <option value="IN">India</option>
-            <option value="US">USA</option>
-        </select>
-        <input id="postal" placeholder="Postal Code">
-        <small id="postalErr"></small>
-        <input id="phone" placeholder="Phone Number">
-        <small id="phoneErr"></small>
-        <button onclick="validateShipping()">Next</button>
+    <div class="progress-bar">
+        <div id="progress"></div>
     </div>
 
-    <!-- BILLING -->
-    <div class="step">
-        <h3>Billing Address</h3>
-        <input id="doorno" placeholder="Door No / Building">
-        <input id="street" placeholder="Street">
-        <input id="city" placeholder="City">
-        <input id="district" placeholder="District">
-        <input id="state" placeholder="State">
-        <button onclick="prev()">Back</button>
-        <button onclick="next()">Next</button>
+<!-- SHIPPING -->
+<div class="step active">
+    <h3>Shipping Details</h3>
+
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email Address">
+    <small id="emailErr"></small>
+
+    <select id="country" onchange="updateCode()">
+    <option value="">Select Country</option>
+    <option value="IN">India (+91)</option>
+    <option value="US">USA (+1)</option>
+    <option value="UK">United Kingdom (+44)</option>
+    <option value="CA">Canada (+1)</option>
+    <option value="AU">Australia (+61)</option>
+    <option value="DE">Germany (+49)</option>
+    <option value="JP">Japan (+81)</option>
+</select>
+
+
+    <input id="postal" placeholder="Postal Code">
+    <small id="postalErr"></small>
+
+    <div class="phone-box">
+    <span id="code">+91</span>
+    <input type="text" id="phone" placeholder="Enter phone number">
+</div>
+    <p id="phoneError" class="error"></p>
+
+    <button onclick="validateShipping()">Next</button>
+</div>
+
+<!-- BILLING -->
+<div class="step">
+    <h3>Billing Address</h3>
+    <input id="doorno" placeholder="Door No / Building">
+    <input id="street" placeholder="Street">
+    <input id="city" placeholder="City">
+    <input id="district" placeholder="District">
+    <input id="state" placeholder="State">
+
+    <button onclick="prev()">Back</button>
+    <button onclick="validateBilling()">Next</button>
+</div>
+
+<!-- PAYMENT -->
+<div class="step">
+    <h3>Payment Details</h3>
+
+    <div class="amount-box">
+        Amount to Pay : <b>₹ <span id="payAmount">0</span></b>
     </div>
 
-    <!-- PAYMENT -->
-    <div class="step">
-        <h3>Payment</h3>
-        <input id="card" placeholder="Card Number">
-        <small id="cardErr"></small>
-        <input id="expiry" placeholder="MM/YYYY">
-        <small id="expErr"></small>
-        <button onclick="prev()">Back</button>
-        <button onclick="validatePayment()">Next</button>
-    </div>
+    <label>Select Bank</label>
+    <select id="bank">
+        <option value="">Choose Bank</option>
+        <option>State Bank of India</option>
+        <option>HDFC Bank</option>
+        <option>ICICI Bank</option>
+        <option>Axis Bank</option>
+        <option>Kotak Mahindra Bank</option>
+        <option>Canara Bank</option>
+        <option>Indian Bank</option>
+    </select>
+    <small id="bankErr"></small>
 
-    <!-- SUMMARY -->
-    <div class="step">
-        <h3>Summary</h3>
-        <p>All details validated successfully.</p>
-        <button onclick="prev()">Back</button>
-        <button onclick="placeOrder()">Place Order</button>
-    </div>
+    <label>Card Number</label>
+    <input id="card" placeholder="1234 5678 9012 3456">
+    <small id="cardErr"></small>
+
+    <label>Expiry Date</label>
+    <input id="expiry" placeholder="MM/YYYY">
+    <small id="expErr"></small>
+
+    <button onclick="prev()">Back</button>
+    <button onclick="validatePayment()">Next</button>
+</div>
+
+
+
+<!-- SUMMARY -->
+<div class="step">
+    <h3>Order Summary</h3>
+    <div id="summary"></div>
+
+    <button onclick="prev()">Back</button>
+    <button onclick="placeOrder()">Place Order</button>
+</div>
 
 </div>
 
-<script>
-let steps=document.querySelectorAll(".step");
-let labels=document.querySelectorAll(".steps span");
-let progress=document.getElementById("progressFill");
-let current=0;
-
-function showStep(i){
-    steps.forEach(s=>s.classList.remove("active"));
-    labels.forEach(l=>l.classList.remove("active"));
-    steps[i].classList.add("active");
-    labels[i].classList.add("active");
-    progress.style.width=(i/(labels.length-1))*100+"%";
-    current=i;
-}
-
-function next(){ showStep(current+1); }
-function prev(){ showStep(current-1); }
-
-/* SHIPPING VALIDATION */
-function validateShipping(){
-    let country=document.getElementById("country").value;
-    let postal=document.getElementById("postal").value;
-    let phone=document.getElementById("phone").value;
-
-    let pValid=false, phValid=false;
-
-    if(country==="IN"){
-        pValid=/^[0-9]{6}$/.test(postal);
-        phValid=/^[6-9][0-9]{9}$/.test(phone);
-    }
-    if(country==="US"){
-        pValid=/^[0-9]{5}$/.test(postal);
-        phValid=/^[2-9][0-9]{9}$/.test(phone);
-    }
-
-    document.getElementById("postalErr").innerText=pValid?"":"Invalid postal";
-    document.getElementById("phoneErr").innerText=phValid?"":"Invalid phone";
-
-    if(pValid && phValid) next();
-}
-
-/* PAYMENT VALIDATION */
-function validatePayment(){
-    let card=document.getElementById("card").value.replace(/\s+/g,"");
-    let expiry=document.getElementById("expiry").value;
-
-    let valid=luhn(card);
-    document.getElementById("cardErr").innerText=valid?"":"Invalid card";
-
-    if(valid) next();
-}
-
-/* LUHN ALGORITHM */
-function luhn(num){
-    let sum=0,alt=false;
-    for(let i=num.length-1;i>=0;i--){
-        let n=parseInt(num[i]);
-        if(alt){ n*=2; if(n>9)n-=9; }
-        sum+=n; alt=!alt;
-    }
-    return sum%10===0;
-}
-
-function placeOrder(){
-    alert("Order placed successfully!");
-}
-</script>
-
+<script src="script.js"></script>
 </body>
 </html>

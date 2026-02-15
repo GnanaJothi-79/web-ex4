@@ -1,36 +1,54 @@
+/* ---------------- CART ---------------- */
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-function addToCart(name, price, image) {
+/* NAVIGATION */
+function goHome(){
+    window.location.href = "index.html";
+}
+function goToCart(){
+    window.location.href = "cart.html";
+}
+
+/* ADD TO CART */
+function addToCart(name, price, image){
     cart.push({ name, price, image });
     localStorage.setItem("cart", JSON.stringify(cart));
     updateCartCount();
     alert("Item added to cart");
 }
 
-function updateCartCount() {
-    let countEl = document.getElementById("cartCount");
-    if (countEl) countEl.innerText = cart.length;
+/* UPDATE CART COUNT */
+function updateCartCount(){
+    let el = document.getElementById("cartCount");
+    if(el) el.innerText = cart.length;
 }
+updateCartCount();
+document.addEventListener("DOMContentLoaded", function(){
+    loadCart();
+});
 
-function goToCart() {
-    window.location.href = "cart.html";
-}
-function goHome() {
-    window.location.href = "index.html";
-}
 
-function loadCart() {
+/* LOAD CART PAGE */
+function loadCart(){
+
     let cartItemsDiv = document.getElementById("cartItems");
     let totalEl = document.getElementById("total");
+
     if (!cartItemsDiv || !totalEl) return;
+
     cartItemsDiv.innerHTML = "";
     let total = 0;
+
     cart.forEach((item, index) => {
+
         total += item.price;
+
         cartItemsDiv.innerHTML += `
             <div class="cart-item">
                 <span class="remove-btn" onclick="removeItem(${index})">×</span>
+
                 <img src="${item.image}" alt="${item.name}">
+
                 <div class="cart-details">
                     <h4>${item.name}</h4>
                     <p>₹${item.price}</p>
@@ -42,193 +60,295 @@ function loadCart() {
     totalEl.innerText = total;
 }
 
-function removeItem(index) {
+/* REMOVE ITEM */
+function removeItem(index){
     cart.splice(index, 1);
     localStorage.setItem("cart", JSON.stringify(cart));
     loadCart();
     updateCartCount();
 }
 
-function goCheckout() {
-    if (cart.length === 0) {
+/* GO TO CHECKOUT */
+function goCheckout(){
+    if(cart.length === 0){
         alert("Cart is empty");
         return;
     }
     window.location.href = "checkout.html";
 }
 
+/* ---------------- STEP CONTROL ---------------- */
 let steps = document.querySelectorAll(".step");
-let progressSteps = document.querySelectorAll(".steps span");
-let currentStep = 0;
+let tabs = document.querySelectorAll(".steps span");
+let progress = document.getElementById("progress");
+let current = 0;
 let checkoutData = {};
-function showStep(index) {
-    steps.forEach(step => step.classList.remove("active"));
-    progressSteps.forEach(p => p.classList.remove("active"));
 
-    steps[index].classList.add("active");
-    progressSteps[index].classList.add("active");
-    currentStep = index;
-}
-function prev() {
-    if (currentStep > 0) showStep(currentStep - 1);
-}
-function next() {
-    if (currentStep < steps.length - 1) showStep(currentStep + 1);
-}
+function showStep(i){
+    steps.forEach(s => s.classList.remove("active"));
+    tabs.forEach(t => t.classList.remove("active"));
 
-function validateShipping() {
-    let name = document.getElementById("name").value.trim();
+    steps[i].classList.add("active");
+    tabs[i].classList.add("active");
+
+    progress.style.width = ((i+1)/steps.length)*100 + "%";
+    current = i;
+    if(i === 2) loadPaymentAmount();
+}
+function next(){ if(current < steps.length-1) showStep(current+1); }
+function prev(){ if(current > 0) showStep(current-1); }
+
+
+/* ---------------- COUNTRY CODE ---------------- */
+const countryCodes = {
+    IN: "+91",
+    US: "+1",
+    UK: "+44",
+    CA: "+1",
+    AU: "+61",
+    DE: "+49",
+    JP: "+81"
+};
+
+function updateCode(){
     let country = document.getElementById("country").value;
-    let postal = document.getElementById("postal").value.trim();
-    let phone = document.getElementById("phone").value.trim();
+    document.getElementById("code").innerText = countryCodes[country] || "";
+}
 
-    let postalErr = document.getElementById("postalErr");
-    let phoneErr = document.getElementById("phoneErr");
 
+/* ---------------- SHIPPING VALIDATION ---------------- */
+function validateShipping(){
+
+    let name = val("name");
+    let email = val("email");
+    let country = val("country");
+    let postal = val("postal");
+    let phone = val("phone");
+
+    /* EMAIL */
+    let emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    document.getElementById("emailErr").innerText = emailValid ? "" : "Invalid email";
+
+    /* POSTAL + PHONE */
     let postalValid = false;
     let phoneValid = false;
 
-    if (country === "IN") {
-        postalValid = /^[0-9]{6}$/.test(postal);
-        phoneValid = /^[6-9][0-9]{9}$/.test(phone);
+    switch(country){
+        case "IN":
+            postalValid = /^\d{6}$/.test(postal);
+            phoneValid = /^[6-9]\d{9}$/.test(phone);
+            break;
 
-    } else if (country === "US") {
-        postalValid = /^[0-9]{5}$/.test(postal);
-        phoneValid = /^[2-9][0-9]{9}$/.test(phone);
+        case "US":
+            postalValid = /^\d{5}$/.test(postal);
+            phoneValid = /^\d{10}$/.test(phone);
+            break;
 
-    } else if (country === "UK") {
-        postalValid = /^[A-Z0-9 ]{5,8}$/i.test(postal);
-        phoneValid = /^[0-9]{10,11}$/.test(phone);
+        case "UK":
+            postalValid = /^[A-Z0-9 ]{5,8}$/i.test(postal);
+            phoneValid = /^\d{10,11}$/.test(phone);
+            break;
 
-    } else if (country === "CA") {
-        postalValid = /^[A-Z][0-9][A-Z] [0-9][A-Z][0-9]$/i.test(postal);
-        phoneValid = /^[2-9][0-9]{9}$/.test(phone);
+        case "CA":
+            postalValid = /^[A-Z]\d[A-Z] \d[A-Z]\d$/i.test(postal);
+            phoneValid = /^\d{10}$/.test(phone);
+            break;
 
-    } else if (country === "AU") {
-        postalValid = /^[0-9]{4}$/.test(postal);
-        phoneValid = /^[0-9]{9}$/.test(phone);
+        case "AU":
+            postalValid = /^\d{4}$/.test(postal);
+            phoneValid = /^\d{9}$/.test(phone);
+            break;
 
-    } else if (country === "DE") {
-        postalValid = /^[0-9]{5}$/.test(postal);
-        phoneValid = /^[0-9]{10,11}$/.test(phone);
+        case "DE":
+            postalValid = /^\d{5}$/.test(postal);
+            phoneValid = /^\d{10,11}$/.test(phone);
+            break;
 
-    } else if (country === "JP") {
-        postalValid = /^[0-9]{7}$/.test(postal);
-        phoneValid = /^[0-9]{10,11}$/.test(phone);
+        case "JP":
+            postalValid = /^\d{7}$/.test(postal);
+            phoneValid = /^\d{10,11}$/.test(phone);
+            break;
     }
 
-    postalErr.innerText = postalValid ? "" : "Invalid postal code";
-    phoneErr.innerText = phoneValid ? "" : "Invalid phone number";
+    document.getElementById("postalErr").innerText = postalValid ? "" : "Invalid postal code";
+    document.getElementById("phoneError").innerText = phoneValid ? "" : "Invalid phone number";
 
-    if (!name) {
-        alert("Enter name");
-        return;
-    }
-
-    if (!country) {
-        alert("Select country");
-        return;
-    }
-
-    if (postalValid && phoneValid) {
-        checkoutData.shipping = { name, country, postal, phone };
+    if(name && emailValid && postalValid && phoneValid){
+        checkoutData.shipping = {
+            name,
+            email,
+            phone: countryCodes[country] + " " + phone
+        };
         next();
     }
 }
 
 
-function validateBilling() {
-    let doorno = document.getElementById("doorno").value.trim();
-    let street = document.getElementById("street").value.trim();
-    let city = document.getElementById("city").value.trim();
-    let district = document.getElementById("district").value.trim();
-    let state = document.getElementById("state").value.trim();
-    if (!doorno || !street || !city || !district || !state) {
-        alert("Please fill all billing address fields");
-        return;
-    }
-    checkoutData.billing = {
-        doorno,
-        street,
-        city,
-        district,
-        state
-    };
+/* ---------------- BILLING ---------------- */
+function validateBilling(){
+    let fields = ["doorno","street","city","district","state"];
 
+    for(let f of fields){
+        if(!val(f)){
+            alert("Please fill all billing fields");
+            return;
+        }
+    }
+
+    checkoutData.billing = Object.fromEntries(fields.map(f => [f,val(f)]));
     next();
 }
 
-function validatePayment() {
-    let card = document.getElementById("card").value.replace(/\s+/g, "");
-    let expiry = document.getElementById("expiry").value.trim();
-    let cardErr = document.getElementById("cardErr");
-    let expErr = document.getElementById("expErr");
-    let cardValid = luhnCheck(card);
-    let expiryValid = checkExpiry(expiry);
-    cardErr.innerText = cardValid ? "" : "Invalid card number";
-    expErr.innerText = expiryValid ? "" : "Card expired";
-    if (cardValid && expiryValid) {
-        checkoutData.payment = card;
+
+/* ---------------- PAYMENT ---------------- */
+function validatePayment(){
+
+    let bank = val("bank");
+    let card = val("card").replace(/\s+/g,"");
+    let exp = val("expiry");
+
+    let bankValid = bank !== "";
+    let cardValid = luhn(card);
+    let expValid = checkExpiry(exp);
+
+    document.getElementById("bankErr").innerText = bankValid ? "" : "Select bank";
+    document.getElementById("cardErr").innerText = cardValid ? "" : "Invalid card number";
+    document.getElementById("expErr").innerText = expValid ? "" : "Card expired";
+
+    if(bankValid && cardValid && expValid){
+        checkoutData.payment = { bank, card };
         renderSummary();
         next();
     }
 }
+function loadPaymentAmount(){
+    let total = cart.reduce((s,i)=>s+i.price,0);
+    let el = document.getElementById("payAmount");
+    if(el) el.innerText = total;
+}
 
-function luhnCheck(num) {
-    if (!/^\d+$/.test(num)) return false;
 
-    let sum = 0, alternate = false;
-    for (let i = num.length - 1; i >= 0; i--) {
-        let n = parseInt(num[i]);
-        if (alternate) {
-            n *= 2;
-            if (n > 9) n -= 9;
-        }
-        sum += n;
-        alternate = !alternate;
+
+/* ---------------- LUHN ALGORITHM ---------------- */
+function luhn(num){
+    if(!/^\d+$/.test(num)) return false;
+
+    let sum=0,alt=false;
+    for(let i=num.length-1;i>=0;i--){
+        let n=parseInt(num[i]);
+        if(alt){ n*=2; if(n>9) n-=9; }
+        sum+=n;
+        alt=!alt;
     }
-    return sum % 10 === 0;
+    return sum%10===0;
 }
 
-function checkExpiry(exp) {
-    let parts = exp.split("/");
-    if (parts.length !== 2) return false;
 
-    let month = parseInt(parts[0]);
-    let year = parseInt(parts[1]);
-    if (month < 1 || month > 12) return false;
+/* ---------------- EXPIRY DATE ---------------- */
+function checkExpiry(e){
+    let parts=e.split("/");
+    if(parts.length!==2) return false;
 
-    let now = new Date();
-    let expDate = new Date(year, month);
-    return expDate > now;
+    let month=parseInt(parts[0]);
+    let year=parseInt(parts[1]);
+
+    if(month<1||month>12) return false;
+
+    let now=new Date();
+    let exp=new Date(year,month);
+
+    return exp>now;
 }
 
-function renderSummary() {
+
+/* ---------------- SUMMARY ---------------- */
+function renderSummary(){
+
     let summary = document.getElementById("summary");
-    if (!summary) return;
 
-    let total = cart.reduce((sum, item) => sum + item.price, 0);
+    /* PRODUCT LIST */
+    let itemsHTML = "";
+    let itemTotal = 0;
+
+    cart.forEach(item=>{
+        itemTotal += item.price;
+        itemsHTML += `
+        <div style="display:flex;justify-content:space-between;margin:6px 0;">
+            <span>${item.name}</span>
+            <span>₹${item.price}</span>
+        </div>`;
+    });
+
+    /* PRICE CALCULATION */
+    let delivery = itemTotal > 1000 ? 0 : 80;
+    let tax = Math.round(itemTotal * 0.05); // 5% GST
+    let discount = itemTotal > 3000 ? 200 : 0;
+    let grandTotal = itemTotal + delivery + tax - discount;
 
     summary.innerHTML = `
-        <h4>Items (${cart.length})</h4>
-        ${cart.map(i => `<p>${i.name} - ₹${i.price}</p>`).join("")}
-        <hr>
-        <p><b>Name:</b> ${checkoutData.shipping.name}</p>
-        <p><b>Billing Address:</b><br>
-            ${checkoutData.billing.doorno}, ${checkoutData.billing.street}<br>
-            ${checkoutData.billing.city}, ${checkoutData.billing.district}<br>
-            ${checkoutData.billing.state}
-        </p>
-        <p><b>Total:</b> ₹${total}</p>
-        <p><b>Payment:</b> Card ending ****${checkoutData.payment.slice(-4)}</p>
+    <h3>Order Review</h3>
+
+    <h4> Products</h4>
+    ${itemsHTML}
+    <hr>
+
+    <h4> Shipping Address</h4>
+    ${checkoutData.shipping.name}<br>
+    Phone: ${checkoutData.shipping.phone}<br>
+    ${checkoutData.billing.doorno}, ${checkoutData.billing.street}<br>
+    ${checkoutData.billing.city}, ${checkoutData.billing.district}<br>
+    ${checkoutData.billing.state}
+    <hr>
+
+    <h4> Payment Method</h4>
+    Bank: ${checkoutData.payment.bank}<br>
+    Card: **** **** **** ${checkoutData.payment.card.slice(-4)}
+    <hr>
+
+    <h4> Price Details</h4>
+    <div style="display:flex;justify-content:space-between;">
+        <span>Items Total</span>
+        <span>₹${itemTotal}</span>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;">
+        <span>Delivery Charges</span>
+        <span>${delivery==0?"FREE":"₹"+delivery}</span>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;">
+        <span>GST (5%)</span>
+        <span>₹${tax}</span>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;color:green;">
+        <span>Discount</span>
+        <span>- ₹${discount}</span>
+    </div>
+
+    <hr>
+
+    <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:bold;">
+        <span>Grand Total</span>
+        <span>₹${grandTotal}</span>
+    </div>
     `;
 }
 
-function placeOrder() {
-    alert("Order placed successfully!");
+
+
+/* ---------------- PLACE ORDER ---------------- */
+function placeOrder(){
+    alert("Order Placed Successfully ");
     localStorage.clear();
-    window.location.href = "index.html";
+    window.location.href="index.html";
 }
 
-updateCartCount();
-loadCart();
+
+/* ---------------- HELPER ---------------- */
+function val(id){
+    return document.getElementById(id).value.trim();
+}
+
+/* auto load country code */
+window.onload = updateCode;
